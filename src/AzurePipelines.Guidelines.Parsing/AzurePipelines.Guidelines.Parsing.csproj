@@ -15,7 +15,6 @@
 
   <ItemGroup>
     <PackageReference Include="YamlDotNet" />
-    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
   </ItemGroup>
 
   <ItemGroup>

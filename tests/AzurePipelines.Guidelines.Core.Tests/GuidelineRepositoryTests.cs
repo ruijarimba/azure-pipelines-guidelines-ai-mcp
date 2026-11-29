@@ -80,6 +80,100 @@ public sealed class GuidelineRepositoryTests
     }
 
     [Fact]
+    public void ContentVersion_GivenEquivalentGuidelines_ShouldBeStable()
+    {
+        // Arrange
+        GuidelineDefinition guideline = MakeGuideline("ADOG-STEPS-001");
+
+        // Act
+        string first = new GuidelineRepository([guideline]).ContentVersion;
+        string second = new GuidelineRepository([guideline with { }]).ContentVersion;
+
+        // Assert
+        first.Should().Be(second);
+    }
+
+    [Fact]
+    public void ContentVersion_GivenChangedDetailFields_ShouldChange()
+    {
+        // Arrange
+        GuidelineDefinition guideline = MakeGuideline("ADOG-STEPS-001");
+        string original = new GuidelineRepository([guideline]).ContentVersion;
+        GuidelineDefinition[] changes =
+        [
+            guideline with { Rationale = "Reason" },
+            guideline with { Tags = ["tag"] },
+            guideline with { DetectionHints = [new(DetectionKind.Regex, PipelineScope.Step, "pattern", "hint")] },
+            guideline with { Fix = new FixGuidance("fix", "before", "after") },
+            guideline with { References = ["https://example.test"] },
+        ];
+
+        // Act / Assert
+        foreach (GuidelineDefinition changed in changes)
+        {
+            new GuidelineRepository([changed]).ContentVersion.Should().NotBe(original);
+        }
+    }
+
+    [Fact]
+    public void ContentVersion_GivenDelimiterCharactersInDifferentFields_ShouldDiffer()
+    {
+        // Arrange
+        GuidelineDefinition first = MakeGuideline("ADOG-STEPS-001") with
+        {
+            Title = "a|b",
+            Description = "c"
+        };
+        GuidelineDefinition second = first with
+        {
+            Title = "a",
+            Description = "b|c"
+        };
+
+        // Act / Assert
+        new GuidelineRepository([first]).ContentVersion.Should().NotBe(new GuidelineRepository([second]).ContentVersion);
+    }
+
+    [Fact]
+    public void ContentVersion_GivenMutableInput_ShouldRemainConsistentWithStoredSnapshot()
+    {
+        // Arrange
+        string[] tags = ["original"];
+        DetectionHint[] hints = [new(DetectionKind.Regex, PipelineScope.Step, "pattern", "hint")];
+        string[] references = ["https://example.test/original"];
+        GuidelineDefinition guideline = MakeGuideline("ADOG-STEPS-001") with
+        {
+            Tags = tags,
+            DetectionHints = hints,
+            References = references,
+        };
+        List<GuidelineDefinition> input = [guideline];
+        GuidelineRepository sut = new(input);
+        string version = sut.ContentVersion;
+
+        // Act
+        tags[0] = "changed";
+        hints[0] = hints[0] with
+        {
+            Expression = "changed"
+        };
+        references[0] = "https://example.test/changed";
+        input.Clear();
+
+        // Assert
+        GuidelineDefinition stored = sut.GetAll().Should().ContainSingle().Subject;
+        stored.Tags.Should().Equal("original");
+        stored.DetectionHints.Should().ContainSingle().Which.Expression.Should().Be("pattern");
+        stored.References.Should().Equal("https://example.test/original");
+        sut.ContentVersion.Should().Be(version);
+        new GuidelineRepository(sut.GetAll()).ContentVersion.Should().Be(version);
+        ((IList<GuidelineDefinition>)sut.GetAll()).IsReadOnly.Should().BeTrue();
+        ((IList<string>)stored.Tags).IsReadOnly.Should().BeTrue();
+        ((IList<DetectionHint>)stored.DetectionHints).IsReadOnly.Should().BeTrue();
+        ((IList<string>)stored.References).IsReadOnly.Should().BeTrue();
+    }
+
+    [Fact]
     public void GetAll_GivenTwoGuidelines_ShouldReturnBoth()
     {
         // Arrange

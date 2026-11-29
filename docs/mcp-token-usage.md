@@ -42,8 +42,8 @@ Every MCP tool, resource, or prompt result becomes part of the client's context.
 
 Resource endpoints are smaller and more predictable than repeatedly requesting the full catalogue:
 
-- `adog://guidelines/version` returns only the current catalogue version. A client can cache the
-  catalogue and skip re-fetching it entirely when the version is unchanged.
+- `adog://guidelines/version` returns a fingerprint of the immutable catalogue snapshot. A client can cache the
+  catalogue and skip re-fetching it when the version is unchanged.
 - `adog://capabilities` returns a compact, cacheable description of the server version, catalogue
   version, supported transports, and available tools, resources, and prompts. Use it once at
   startup instead of probing individual capabilities.

@@ -123,7 +123,7 @@ Choose the transport based on the deployment boundary and your MCP client suppor
 
 `stdio` is the current executable default. It is not a general recommendation over HTTP. It is the practical default for clients that launch a local command, including the Docker command in this repository.
 
-Use the HTTP transport when the client must connect to a server that is already running, such as a local debugging setup or a hosted deployment. The host uses the HTTP endpoint at `/mcp` for this mode. This endpoint serves the modern **Streamable HTTP** transport by default and additionally accepts the legacy HTTP+SSE transport for backward compatibility with older SSE-only clients. The `Debug` launch profile is the recommended Visual Studio entry point for local debugging; the existing `SSE` launch-profile and `--transport sse` selector names remain for compatibility and start the same HTTP host with both transports enabled.
+Use the HTTP transport when the client must connect to a server that is already running, such as a local debugging setup or a hosted deployment. The host uses the HTTP endpoint at `/mcp` for this mode. It serves the 2026-07-28 protocol without sessions and retains stateful sessions for older clients. Legacy HTTP+SSE is also available for compatibility with trusted older clients. The `Debug` launch profile is the recommended Visual Studio entry point for local debugging; the existing `SSE` launch-profile and `--transport sse` selector names remain for compatibility and start the same HTTP host with both transports enabled.
 
 ### HTTP endpoint
 
@@ -167,7 +167,7 @@ The published image uses HTTP by default, so set `MCP_TRANSPORT=stdio` when an M
 ```
 
 Restart or reload the MCP server from VS Code after saving the file. The container can analyze inline
-YAML immediately. `MCP_LOG_RESPONSES=true` writes only static discovery responses to the MCP console;
+YAML immediately. `MCP_LOG_RESPONSES=true` enables discovery response diagnostics;
 remove the two `-e` entries for this variable after troubleshooting.
 
 #### Verify the published image (SBOM, provenance, and vulnerabilities)
@@ -193,7 +193,7 @@ docker buildx imagetools inspect ruijarimba/azure-pipelines-guidelines-mcp:lates
 
 ### Option 2 — Local clone
 
-**Prerequisites:** [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) and a local clone of this repository.
+**Prerequisites:** [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0) and a local clone of this repository.
 
 Run the MCP server from the repository root:
 
@@ -232,7 +232,7 @@ For details about adding and managing MCP servers in VS Code, see the official [
 }
 ```
 
-`MCP_LOG_RESPONSES=true` writes only static discovery responses to the MCP console. Remove the two
+`MCP_LOG_RESPONSES=true` enables discovery response diagnostics. Remove the two
 `-e` entries for this variable after troubleshooting.
 
 ### Local clone
@@ -257,7 +257,7 @@ For details about adding and managing MCP servers in VS Code, see the official [
 }
 ```
 
-`MCP_LOG_RESPONSES=true` writes only static discovery responses to the MCP console. Remove the `env`
+`MCP_LOG_RESPONSES=true` enables discovery response diagnostics. Remove the `env`
 property after troubleshooting.
 
 ## Available tools
@@ -502,9 +502,8 @@ The server runs only while the Visual Studio debugger is attached. To stop it, d
 
 - The current executable defaults to `stdio`. Choose HTTP when a supported client must connect
   to an already-running server.
-- The development profile binds to `localhost` by default. For a remote deployment, configure
-  HTTPS, authentication, authorization, and network access controls before making the endpoint
-  reachable by other machines.
+- The development profile and Compose port mapping bind to localhost by default. For a remote deployment, configure HTTPS, authentication, authorization, rate limits, and network access controls before making the endpoint reachable by other machines. Legacy HTTP+SSE has no built-in request backpressure and must be restricted to trusted clients.
+- Requests without an `Origin` header are accepted. Browser requests with an `Origin` header are accepted only for the matching localhost endpoint or an explicitly configured origin. Set `MCP_ALLOWED_ORIGINS` to a comma-separated list of trusted origins, for example `https://client.example.com`. Origin checks do not replace authentication or authorization.
 - If port `5050` is in use, change the **Debug** launch profile in
   `tools/AzurePipelines.Guidelines.Mcp.Host/Properties/launchSettings.json`, or pass
   `--urls "http://localhost:<port>"` when starting from the command line. If you change the
@@ -516,10 +515,11 @@ The server runs only while the Visual Studio debugger is attached. To stop it, d
 ### Inspect discovery responses
 
 Set `MCP_LOG_RESPONSES=true` when troubleshooting whether the running server is advertising the
-expected Azure Pipelines metadata. The setting is disabled by default and logs only these
+expected Azure Pipelines metadata. The setting is disabled by default and is intended to log these
 successful outbound MCP responses to `stderr`:
 
 - `initialize`
+- `server/discover`
 - `tools/list`
 - `resources/list`
 - `resources/templates/list`
@@ -530,10 +530,8 @@ profile's environment variables for the current troubleshooting session, then pr
 response JSON appears in the debug output or connected MCP client's console. Remove the variable
 afterward so normal debug runs remain concise.
 
-The setting is deliberately limited to static discovery responses. It never logs requests or the
-dynamic response methods `tools/call`, `resources/read`, and `prompts/get`; it also excludes
-notifications and error responses. That boundary avoids logging inline YAML, file paths, tool or
-prompt arguments, guideline resource content, diagnostics, and other caller-provided data.
+The logger uses each request's message context to identify its response. Reused request IDs do not
+cause unrelated responses to be logged. Keep this setting disabled in shared or production environments.
 
 Responses are logged at the MCP SDK's outgoing message boundary, after the server produces its
 response but before it is sent. This captures the response object clients receive without

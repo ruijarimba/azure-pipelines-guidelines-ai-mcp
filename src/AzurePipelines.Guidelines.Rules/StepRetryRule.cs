@@ -68,7 +68,7 @@ internal sealed class StepRetryRule : IGuidelineRule
     {
         indentation = 0;
         string trimmed = line.Trim();
-        if (trimmed.Length == 0 || trimmed.StartsWith('#'))
+        if (trimmed.Length == 0 || trimmed.StartsWith('#', StringComparison.Ordinal))
         {
             return false;
         }
@@ -89,7 +89,7 @@ internal sealed class StepRetryRule : IGuidelineRule
         for (int index = startIndex; index < lines.Length; index++)
         {
             string line = lines[index];
-            if (string.IsNullOrWhiteSpace(line) || line.TrimStart().StartsWith('#'))
+            if (string.IsNullOrWhiteSpace(line) || line.TrimStart().StartsWith('#', StringComparison.Ordinal))
             {
                 continue;
             }

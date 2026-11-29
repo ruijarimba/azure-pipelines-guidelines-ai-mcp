@@ -46,7 +46,7 @@ internal sealed class HardCodedValuesRule : IGuidelineRule
     private static bool LooksLikeHardCodedValue(string line)
     {
         string trimmed = line.Trim();
-        if (trimmed.Length == 0 || trimmed.StartsWith('#'))
+        if (trimmed.Length == 0 || trimmed.StartsWith('#', StringComparison.Ordinal))
         {
             return false;
         }
@@ -62,10 +62,10 @@ internal sealed class HardCodedValuesRule : IGuidelineRule
 
             string value = trimmed[(separatorIndex + 1)..].Trim();
             return value.Length > 0
-                && !value.StartsWith('$')
+                && !value.StartsWith('$', StringComparison.Ordinal)
                 && !value.StartsWith("{{", StringComparison.Ordinal)
-                && !value.StartsWith('\'')
-                && !value.StartsWith('"')
+                && !value.StartsWith('\'', StringComparison.Ordinal)
+                && !value.StartsWith('"', StringComparison.Ordinal)
                 && !bool.TryParse(value, out _)
                 && !int.TryParse(value, out _);
         }

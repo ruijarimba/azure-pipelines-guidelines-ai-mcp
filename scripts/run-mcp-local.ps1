@@ -16,7 +16,7 @@ The build configuration to run. Valid values are Debug and Release. Defaults to 
 ./run-mcp-local.ps1 -Configuration Debug -- --transport stdio
 
 .NOTES
-Requires the .NET 10 SDK and a restored repository. The selected configuration controls
+Requires the .NET 11 SDK and a restored repository. The selected configuration controls
 the build output under .artifacts.
 The host keeps stdout reserved for MCP protocol traffic and writes diagnostics to stderr.
 The script does not start an HTTP listener unless a transport argument requests one.

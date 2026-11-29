@@ -1,14 +1,16 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!--
   Coverlet run settings: controls which code is excluded from coverage reports.
-  Referenced by 'dotnet test' automatically when placed at the solution root.
-  See: https://github.com/coverlet-coverage/coverlet/blob/master/Documentation/MSBuildIntegration.md
+  Pass this file explicitly using the dotnet test settings option.
+  See: https://github.com/coverlet-coverage/coverlet/blob/master/Documentation/VSTestIntegration.md
 -->
 <RunSettings>
   <DataCollectionRunSettings>
     <DataCollectors>
       <DataCollector friendlyName="XPlat Code Coverage">
         <Configuration>
+          <!-- JSON retains individual branch identities for accurate merging across test projects. -->
+          <Format>cobertura,json</Format>
           <!-- Exclude source-generated regex DFA runners (auto-generated, not testable by hand). -->
           <ExcludeByAttribute>ExcludeFromCodeCoverage,GeneratedCodeAttribute,CompilerGeneratedAttribute</ExcludeByAttribute>
           <ExcludeByFile>**/*.g.cs</ExcludeByFile>

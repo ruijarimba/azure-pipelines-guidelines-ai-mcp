@@ -114,7 +114,7 @@ internal sealed partial class MacroSyntaxInStepsRule : IGuidelineRule
 
     private static int GetLineStart(string content, int index)
     {
-        int lineStart = content.LastIndexOf('\n', Math.Max(0, index - 1));
+        int lineStart = content.LastIndexOf('\n', Math.Max(0, index - 1), StringComparison.Ordinal);
         return lineStart < 0 ? 0 : lineStart + 1;
     }
 
@@ -142,7 +142,7 @@ internal sealed partial class MacroSyntaxInStepsRule : IGuidelineRule
 
     private static string GetLine(string content, int lineStart)
     {
-        int lineEnd = content.IndexOf('\n', lineStart);
+        int lineEnd = content.IndexOf('\n', lineStart, StringComparison.Ordinal);
         lineEnd = lineEnd < 0 ? content.Length : lineEnd;
         return content[lineStart..lineEnd].TrimEnd('\r');
     }

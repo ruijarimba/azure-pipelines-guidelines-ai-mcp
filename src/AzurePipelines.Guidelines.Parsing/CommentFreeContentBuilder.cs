@@ -106,7 +106,7 @@ internal static class CommentFreeContentBuilder
 
     private static int GetLineEnd(string content, int lineStart)
     {
-        int lineEnd = content.IndexOf('\n', lineStart);
+        int lineEnd = content.IndexOf('\n', lineStart, StringComparison.Ordinal);
         return lineEnd < 0 ? content.Length : lineEnd;
     }
 

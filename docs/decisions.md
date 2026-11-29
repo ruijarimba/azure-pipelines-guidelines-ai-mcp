@@ -35,19 +35,23 @@ When an agent considers changing an existing decision, it must re-read the ratio
 
 ## ADR-001 Target framework
 
-**Date:** 2026-07-06  
-**Context:** Need to choose a .NET version that balances latest language features with stability.  
-**Decision:** Target `net10.0` exclusively and use the latest language version supported by the selected .NET SDK; no multi-targeting.  
+**Date:** 2026-07-06; updated 2026-11-29
+
+**Context:** Choose a .NET version that balances current features with stability. The original decision targeted .NET 10, the latest stable SDK at project start.
+
+**Decision:** Target `net11.0` exclusively with C# 15; no multi-targeting.
+
 **Rationale:**
 
-- Latest stable SDK at project start (10.0.301).
-- Current C# language features, including primary constructors and collection expressions, reduce boilerplate.
-- Single TFM simplifies build/test/package matrix.
+- .NET 11 provides current runtime, library, and language improvements.
+- Single TFM simplifies the build and test matrix.
+- The SDK roll-forward policy stays within .NET 11 and excludes preview SDKs.
 - NuGet consumers on older runtimes can use older major versions if needed (SemVer).
 
 **Consequences:**
 
-- Minimum consumer requirement: .NET 10 runtime.
+- Minimum consumer requirement: .NET 11 runtime, including its hardware requirements.
+- .NET 11 is a standard-term-support release; .NET 10 was long-term support.
 - No need to maintain `#if` preprocessor branches.
 
 ---

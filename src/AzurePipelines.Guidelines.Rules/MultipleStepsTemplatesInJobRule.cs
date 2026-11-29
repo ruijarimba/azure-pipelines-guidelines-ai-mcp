@@ -49,7 +49,7 @@ internal sealed class MultipleStepsTemplatesInJobRule : IGuidelineRule
                 string nestedLine = lines[nestedIndex];
                 string nestedTrimmed = nestedLine.Trim();
 
-                if (string.IsNullOrWhiteSpace(nestedTrimmed) || nestedTrimmed.StartsWith('#'))
+                if (string.IsNullOrWhiteSpace(nestedTrimmed) || nestedTrimmed.StartsWith('#', StringComparison.Ordinal))
                 {
                     continue;
                 }

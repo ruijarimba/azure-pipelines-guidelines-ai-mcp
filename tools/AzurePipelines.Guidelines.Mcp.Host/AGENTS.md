@@ -11,7 +11,8 @@ This is a thin shim — **no business logic lives here**. All analysis, rule, an
 - `Program.cs` — resolves the transport (`stdio` or `SSE`) from `--transport` or
   `MCP_TRANSPORT`, then calls the matching startup path.
 - `McpHostStartup.cs` — hosts the MCP server; uses `Microsoft.Extensions.Hosting` for stdio
-  transport and ASP.NET Core for SSE transport.
+  transport and ASP.NET Core for HTTP transport.
+- `McpOriginValidator.cs` — validates browser origins for the HTTP endpoint.
 - `Properties/launchSettings.json` — Visual Studio launch profiles so you can start the host
   in the correct transport with `F5`.
 - Optional: `appsettings.json` for configuration (logging levels, MCP server options).
@@ -53,8 +54,11 @@ The host supports two transport modes. Choose the one that matches how the clien
   retained as a compatibility alias, but the **Debug** profile is the recommended entry point for
   local debugging and injects `applicationUrl` from `launchSettings.json`.
 - Connect an MCP client that supports the HTTP transport to `http://localhost:5050/mcp`.
-- Configure HTTPS, authentication, authorization, and network access controls before exposing
-  the endpoint beyond the local machine.
+- Modern clients can use stateless requests; older clients can use sessions or legacy SSE.
+- Configure allowed browser origins with `MCP_ALLOWED_ORIGINS` when needed. Origin validation is
+  not authentication.
+- Configure HTTPS, authentication, authorization, rate limits, and network access controls before
+  exposing the endpoint beyond the local machine.
 
 ## Key patterns
 
