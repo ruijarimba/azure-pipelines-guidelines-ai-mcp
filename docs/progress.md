@@ -8,7 +8,7 @@ commit so the next session starts with accurate context.
 | Area | Status |
 | --- | --- |
 | Current focus | Test coverage implementation and validation. |
-| Recent work | Added tests for host startup failures, discovery logging, resource validation, file parse errors, and parameter boundaries. Source changes remain uncommitted. |
+| Recent work | Bumped the MCP server version to 0.2.0; the .NET 11/MCP and coverage changes are on the feature branch. |
 | Next up | Instrument successful host process startup separately; revisit image vulnerabilities after the agreed wait. |
 
 ## MCP upgrade validation
