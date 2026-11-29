@@ -71,10 +71,10 @@ mindmap
 - `AzurePipelines.Guidelines.Parsing`
 - `AzurePipelines.Guidelines.Rules`
 
-## Dependencies (NuGet)
+## Framework dependencies
 
-- `Microsoft.Extensions.DependencyInjection.Abstractions` (for `IServiceCollection`)
-- `Microsoft.Extensions.Logging.Abstractions` (for `ILogger<T>`)
+- .NET provides `Microsoft.Extensions.DependencyInjection.Abstractions` for `IServiceCollection`.
+- .NET provides `Microsoft.Extensions.Logging.Abstractions` for `ILogger<T>`.
 
 ## Key patterns
 

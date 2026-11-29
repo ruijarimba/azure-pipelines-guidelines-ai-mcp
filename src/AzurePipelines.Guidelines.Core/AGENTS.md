@@ -84,6 +84,7 @@ mindmap
 - `GuidelineId` validates the `ADOG-…` pattern at construction; invalid strings must throw
   `ArgumentException` with a descriptive message.
 - All collection properties on public types use `IReadOnlyList<T>` — never `List<T>`.
+- `GuidelineRepository` snapshots its input collections so the catalogue and its fingerprint remain consistent.
 - Every `public` member carries an XML doc comment.
 
 ## Enumerations

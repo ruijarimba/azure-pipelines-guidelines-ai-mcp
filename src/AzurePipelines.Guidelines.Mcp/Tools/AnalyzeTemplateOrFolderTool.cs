@@ -66,8 +66,11 @@ internal sealed class AnalyzeTemplateOrFolderTool(
          [Description(
              "When true, returns only a compact summary grouped by guideline ID instead of individual diagnostics. " +
              "Defaults to false.")]
-         bool summaryMode = false)
+         bool summaryMode = false,
+         CancellationToken cancellationToken = default)
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         ILogger<AnalyzeTemplateOrFolderTool> invocationLogger =
             logger ?? Microsoft.Extensions.Logging.Abstractions.NullLogger<AnalyzeTemplateOrFolderTool>.Instance;
 
@@ -93,7 +96,7 @@ internal sealed class AnalyzeTemplateOrFolderTool(
 
         if (hasYaml)
         {
-            return await AnalyzeInlineAsync(yaml!, options, summaryMode).ConfigureAwait(false);
+            return await AnalyzeInlineAsync(yaml!, options, summaryMode, cancellationToken).ConfigureAwait(false);
         }
 
         if (!pathResolver.TryResolveWithRepositoryFallback(
@@ -105,11 +108,13 @@ internal sealed class AnalyzeTemplateOrFolderTool(
             return JsonSerializer.Serialize(new ErrorResponseDto(pathError!), _jsonOptions);
         }
 
-        return await AnalyzeFilesAsync(discoveredPaths, options, summaryMode).ConfigureAwait(false);
+        return await AnalyzeFilesAsync(discoveredPaths, options, summaryMode, cancellationToken).ConfigureAwait(false);
     }
 
-    private async Task<string> AnalyzeInlineAsync(string yaml, AnalysisOptions options, bool summaryMode)
+    private async Task<string> AnalyzeInlineAsync(
+        string yaml, AnalysisOptions options, bool summaryMode, CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         PipelineDocument document;
         try
         {
@@ -122,7 +127,7 @@ internal sealed class AnalyzeTemplateOrFolderTool(
                 _jsonOptions);
         }
 
-        AnalysisResult result = await analyser.AnalyseAsync(document, options).ConfigureAwait(false);
+        AnalysisResult result = await analyser.AnalyseAsync(document, options, cancellationToken).ConfigureAwait(false);
         if (summaryMode)
         {
             return JsonSerializer.Serialize(
@@ -137,17 +142,19 @@ internal sealed class AnalyzeTemplateOrFolderTool(
     private async Task<string> AnalyzeFilesAsync(
         IReadOnlyList<string> discoveredPaths,
         AnalysisOptions options,
-        bool summaryMode)
+        bool summaryMode,
+        CancellationToken cancellationToken)
     {
         List<FileAnalysisResultDto> fileResults = [];
         List<AnalysisResult> results = [];
 
         foreach (string discoveredPath in discoveredPaths)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             string yaml;
             try
             {
-                yaml = await File.ReadAllTextAsync(discoveredPath).ConfigureAwait(false);
+                yaml = await File.ReadAllTextAsync(discoveredPath, cancellationToken).ConfigureAwait(false);
             }
             catch (IOException ex)
             {
@@ -166,7 +173,7 @@ internal sealed class AnalyzeTemplateOrFolderTool(
                     new ErrorResponseDto($"Failed to parse YAML in {discoveredPath}: {ex.Message}"), _jsonOptions);
             }
 
-            AnalysisResult result = await analyser.AnalyseAsync(document, options).ConfigureAwait(false);
+            AnalysisResult result = await analyser.AnalyseAsync(document, options, cancellationToken).ConfigureAwait(false);
             results.Add(result);
             fileResults.Add(new FileAnalysisResultDto(discoveredPath, BuildDiagnosticDtos(result.Diagnostics)));
         }

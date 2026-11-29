@@ -27,8 +27,8 @@ This is the root entry point for Copilot and agent behaviour in this repository.
 | Setting | Value |
 | --- | --- |
 | Solution | `AzurePipelinesGuidelines.slnx` |
-| Target framework | `net10.0` |
-| Language version | `latest` (C# 13) |
+| Target framework | `net11.0` |
+| Language version | C# 15 |
 | Nullable | `enable` everywhere |
 | Warnings as errors | `true` |
 | Analysis level | `latest-all` |

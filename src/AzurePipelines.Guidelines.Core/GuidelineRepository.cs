@@ -1,5 +1,5 @@
 using System.Security.Cryptography;
-using System.Text;
+using System.Text.Json;
 
 namespace AzurePipelines.Guidelines.Core;
 
@@ -17,6 +17,7 @@ public sealed class GuidelineRepository : IGuidelineRepository
     /// </summary>
     /// <param name="guidelines">
     /// The guideline definitions to store. Must not be <see langword="null"/>.
+    /// The repository takes a snapshot of the list and each guideline's collections.
     /// Duplicate IDs are permitted by this class; callers are responsible for
     /// ensuring uniqueness if required.
     /// </param>
@@ -26,8 +27,8 @@ public sealed class GuidelineRepository : IGuidelineRepository
     public GuidelineRepository(IReadOnlyList<GuidelineDefinition> guidelines)
     {
         ArgumentNullException.ThrowIfNull(guidelines);
-        _guidelines = guidelines;
-        _contentVersion = ComputeContentVersion(guidelines);
+        _guidelines = Array.AsReadOnly(guidelines.Select(SnapshotGuideline).ToArray());
+        _contentVersion = ComputeContentVersion(_guidelines);
     }
 
     /// <inheritdoc/>
@@ -68,25 +69,17 @@ public sealed class GuidelineRepository : IGuidelineRepository
         return results;
     }
 
+    private static GuidelineDefinition SnapshotGuideline(GuidelineDefinition guideline) => guideline with
+    {
+        Tags = Array.AsReadOnly(guideline.Tags.ToArray()),
+        DetectionHints = Array.AsReadOnly(guideline.DetectionHints.ToArray()),
+        References = Array.AsReadOnly(guideline.References.ToArray()),
+    };
+
     private static string ComputeContentVersion(IReadOnlyList<GuidelineDefinition> guidelines)
     {
-        StringBuilder builder = new();
-        for (int index = 0; index < guidelines.Count; index++)
-        {
-            GuidelineDefinition guideline = guidelines[index];
-            builder.Append(guideline.Id.Value);
-            builder.Append('|');
-            builder.Append(guideline.Category.ToString().ToUpperInvariant());
-            builder.Append('|');
-            builder.Append(guideline.Severity.ToString().ToUpperInvariant());
-            builder.Append('|');
-            builder.Append(guideline.Title);
-            builder.Append('|');
-            builder.Append(guideline.Description);
-            builder.Append('\n');
-        }
-
-        byte[] hashBytes = SHA256.HashData(Encoding.UTF8.GetBytes(builder.ToString()));
+        byte[] serializedGuidelines = JsonSerializer.SerializeToUtf8Bytes(guidelines);
+        byte[] hashBytes = SHA256.HashData(serializedGuidelines);
         Span<char> hashChars = stackalloc char[hashBytes.Length * 2];
         for (int i = 0; i < hashBytes.Length; i++)
         {

@@ -34,7 +34,7 @@ The [Azure Pipelines Guidelines repository](https://github.com/ruijarimba/azure-
 
 ## Technology at a glance
 
-- **.NET 10 and C# 13** provide the layered application and executable MCP host.
+- **.NET 11 and C# 15** provide the layered application and executable MCP host.
 - **Model Context Protocol (MCP)** exposes analysis tools, guideline lookups, resources, and prompts to AI clients. Built using the [official C# MCP SDK](https://github.com/modelcontextprotocol/csharp-sdk).
 - **ASP.NET Core** provides the HTTP transport; `stdio` supports clients that start the server locally.
 - **Docker Hub** hosts the published MCP container image for clients that launch it in `stdio` mode or connect via HTTP. The image is published with an SPDX SBOM and SLSA build-provenance attestations (see [ADR-018](docs/decisions.md#adr-018-container-image-sbom)).
@@ -44,7 +44,9 @@ The [Azure Pipelines Guidelines repository](https://github.com/ruijarimba/azure-
 | Option | Requirement |
 | --- | --- |
 | MCP server from Docker Hub | [Install Docker Desktop](https://docs.docker.com/get-docker/) — no .NET required |
-| MCP server from a local clone | [Download the .NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) |
+| MCP server from a local clone | [Download the .NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0) |
+
+.NET 11 requires x86-64-v2 support on x86/x64 hardware. See the [.NET 11 hardware requirements](https://learn.microsoft.com/dotnet/core/compatibility/jit/11/minimum-hardware-requirements).
 
 ## Getting started
 
@@ -77,7 +79,7 @@ No repository clone or .NET SDK is required. Create or edit `.vscode/mcp.json` i
 }
 ```
 
-`MCP_LOG_RESPONSES=true` writes only static MCP discovery responses to the MCP console. Remove the
+`MCP_LOG_RESPONSES=true` enables discovery response diagnostics. Remove the
 two `-e` entries for this variable when discovery diagnostics are no longer needed.
 
 ### Option 2 — MCP server from a local clone
@@ -104,8 +106,10 @@ Create or edit `.vscode/mcp.json` in your project to run the MCP host from an ab
 }
 ```
 
-`MCP_LOG_RESPONSES=true` writes only static MCP discovery responses to the MCP console. Remove the
+`MCP_LOG_RESPONSES=true` enables discovery response diagnostics. Remove the
 `env` property when discovery diagnostics are no longer needed.
+
+The local Compose HTTP port binds to localhost. For remote HTTP access, configure HTTPS, authentication, authorization, rate limits, and network controls. Browser origins must match localhost or be listed in `MCP_ALLOWED_ORIGINS`; see the reference for details.
 
 **→ See [MCP Server Reference](docs/mcp-reference.md) for detailed configuration and troubleshooting.**
 

@@ -37,7 +37,7 @@ internal sealed class PipelineDocumentationRule : IGuidelineRule
                 continue;
             }
 
-            if (line.TrimStart().StartsWith('#'))
+            if (line.TrimStart().StartsWith('#', StringComparison.Ordinal))
             {
                 yield break;
             }

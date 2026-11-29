@@ -16,12 +16,6 @@
 
   <ItemGroup>
     <PackageReference Include="ModelContextProtocol" />
-    <!--
-      Use the Abstractions package to avoid pulling the full hosting runtime into this library.
-      The concrete Microsoft.Extensions.Hosting is added by Mcp.Host.
-    -->
-    <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" />
-    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
   </ItemGroup>
 
   <ItemGroup>

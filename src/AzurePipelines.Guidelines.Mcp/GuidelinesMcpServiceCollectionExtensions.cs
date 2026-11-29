@@ -13,7 +13,7 @@ namespace AzurePipelines.Guidelines.Mcp;
 [System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static class GuidelinesMcpServiceCollectionExtensions
 {
-    internal const string ApplicationVersion = "0.1.0";
+    internal const string ApplicationVersion = "0.2.0";
 
     /// <summary>
     /// Registers the MCP server, guideline loader, and repository as singletons,

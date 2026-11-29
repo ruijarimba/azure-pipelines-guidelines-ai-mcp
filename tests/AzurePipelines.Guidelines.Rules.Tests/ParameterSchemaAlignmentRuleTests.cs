@@ -50,6 +50,40 @@ public sealed class ParameterSchemaAlignmentRuleTests
     }
 
     [Fact]
+    public async Task EvaluateAsync_GivenNextParameterWithoutType_ShouldNotBorrowItsType()
+    {
+        // Arrange
+        string content = """
+        parameters:
+          - name: continueOnError
+          - name: displayName
+            type: string
+        """;
+
+        // Act
+        IReadOnlyList<Diagnostic> diagnostics = await EvaluateAsync(content);
+
+        // Assert
+        diagnostics.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task EvaluateAsync_GivenEmptyParameterName_ShouldReturnNoDiagnostics()
+    {
+        // Arrange
+        string content = """
+        parameters:
+          - name:
+        """;
+
+        // Act
+        IReadOnlyList<Diagnostic> diagnostics = await EvaluateAsync(content);
+
+        // Assert
+        diagnostics.Should().BeEmpty();
+    }
+
+    [Fact]
     public async Task EvaluateAsync_GivenParameterWithUnmappedName_ShouldReturnNoDiagnostics()
     {
         string content = """

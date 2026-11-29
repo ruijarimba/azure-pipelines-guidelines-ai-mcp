@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using ModelContextProtocol.AspNetCore;
 
 namespace AzurePipelines.Guidelines.Mcp.Host;
 
@@ -34,6 +35,7 @@ internal static class McpHostStartup
         // the server falls back to the default URL; use --urls or the launch profile to pin 5050.
         WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
         ConfigureLogging(builder.Logging);
+        McpOriginValidator.ValidateConfiguration(builder.Configuration);
 
         // MCP 2.0 serves the modern Streamable HTTP transport on this endpoint by default.
         // EnableLegacySse keeps the pre-2.0 SSE transport available on the same endpoint so
@@ -42,8 +44,7 @@ internal static class McpHostStartup
         // request backpressure; that risk is acceptable here because this transport is
         // documented as local-debugging-only, running as a trusted, isolated local process
         // (see the "sse" case in Program.cs and the comment on RunSseAsync's caller).
-        // Legacy SSE also requires in-memory session state shared between the GET /sse and
-        // POST /message requests, so MCP 2.0's new stateless-by-default mode must be disabled.
+        // Hybrid mode keeps legacy sessions while serving modern requests without sessions.
 #pragma warning disable MCP9004 // legacy SSE is intentionally opt-in for trusted local debugging only
         IMcpServerBuilder mcpServerBuilder = builder.Services.AddGuidelinesMcp();
         ConfigureDiscoveryResponseLogging(mcpServerBuilder);
@@ -51,12 +52,22 @@ internal static class McpHostStartup
         mcpServerBuilder
             .WithHttpTransport(options =>
             {
-                options.Stateless = false;
+                options.SessionMode = HttpServerSessionMode.StatefulForInitializeClients;
                 options.EnableLegacySse = true;
             });
 #pragma warning restore MCP9004
 
         WebApplication app = builder.Build();
+        app.Use(async (context, next) =>
+        {
+            if (!McpOriginValidator.IsAllowed(context.Request, app.Configuration))
+            {
+                context.Response.StatusCode = 403;
+                return;
+            }
+
+            await next(context).ConfigureAwait(false);
+        });
         app.MapMcp("/mcp");
 
         await app.StartAsync(cancellationToken).ConfigureAwait(false);

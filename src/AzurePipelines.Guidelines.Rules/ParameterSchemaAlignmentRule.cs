@@ -60,7 +60,7 @@ internal sealed class ParameterSchemaAlignmentRule : IGuidelineRule
         parameterType = null;
 
         string trimmed = lines[index].Trim();
-        if (trimmed.Length == 0 || trimmed.StartsWith('#'))
+        if (trimmed.Length == 0 || trimmed.StartsWith('#', StringComparison.Ordinal))
         {
             return false;
         }
@@ -88,7 +88,7 @@ internal sealed class ParameterSchemaAlignmentRule : IGuidelineRule
         for (int nextIndex = index + 1; nextIndex < lines.Length && nextIndex < index + 3; nextIndex++)
         {
             string nextLine = lines[nextIndex].Trim();
-            if (nextLine.Length == 0 || nextLine.StartsWith('#'))
+            if (nextLine.Length == 0 || nextLine.StartsWith('#', StringComparison.Ordinal))
             {
                 continue;
             }

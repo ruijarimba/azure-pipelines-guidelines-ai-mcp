@@ -12,15 +12,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!--
-      Use the Abstractions package, not the full Microsoft.Extensions.DependencyInjection,
-      to avoid pulling a concrete runtime dependency into this library.
-    -->
-    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
-    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
-  </ItemGroup>
-
-  <ItemGroup>
     <None Include="AGENTS.md" />
   </ItemGroup>
 

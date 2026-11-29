@@ -19,7 +19,7 @@ The build configuration to validate. Defaults to Release.
 ./quality-check.ps1 -Configuration Debug
 
 .NOTES
-Requires the .NET 10 SDK and Docker Desktop. Build outputs and test results are written
+Requires the .NET 11 SDK and Docker Desktop. Build outputs and test results are written
 under the ignored .artifacts directory.
 The Docker Compose container and network are removed during cleanup after the runtime check.
 The MCP profile processes are also stopped after their startup checks complete.

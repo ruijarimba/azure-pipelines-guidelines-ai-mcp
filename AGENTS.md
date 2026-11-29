@@ -4,7 +4,7 @@ This file guides AI coding agents working in this repository. Read this file **a
 
 ## What this repository does
 
-Provides a .NET 10 MCP server built on top of the [Azure Pipelines Guidelines repository](https://github.com/ruijarimba/azure-pipelines-guidelines) machine-readable [manifest](https://github.com/ruijarimba/azure-pipelines-guidelines/blob/main/data/guidelines.json):
+Provides a .NET 11 MCP server built on top of the [Azure Pipelines Guidelines repository](https://github.com/ruijarimba/azure-pipelines-guidelines) machine-readable [manifest](https://github.com/ruijarimba/azure-pipelines-guidelines/blob/main/data/guidelines.json):
 
 The **MCP server** exposes guideline lookup and Azure Pipelines YAML analysis as [Model Context Protocol](https://modelcontextprotocol.io) tools and resources that AI assistants can call.
 

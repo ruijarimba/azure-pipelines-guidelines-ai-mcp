@@ -3,7 +3,7 @@
 # Build the MCP host image for containerized HTTP transport. The default runtime
 # is Streamable HTTP on port 8080 so the container is usable without extra flags.
 # Build stage
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 WORKDIR /src
 
 # Copy the solution, central version, build props, and test settings first so
@@ -55,7 +55,7 @@ RUN dotnet publish tools/AzurePipelines.Guidelines.Mcp.Host/AzurePipelines.Guide
 # which requires the Microsoft.AspNetCore.App shared framework at process startup.
 # One aspnet image supports both stdio and HTTP. Using runtime would require separately built,
 # tested, published, and documented stdio-only and HTTP images.
-FROM mcr.microsoft.com/dotnet/aspnet:10.0-alpine AS final
+FROM mcr.microsoft.com/dotnet/aspnet:11.0-alpine AS final
 
 # Run as a non-root user for security best practice.
 USER 1001

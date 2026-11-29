@@ -1,4 +1,3 @@
-using System.Collections.Concurrent;
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -8,13 +7,11 @@ using ModelContextProtocol.Server;
 namespace AzurePipelines.Guidelines.Mcp.Host;
 
 /// <summary>
-/// Logs a narrowly scoped, safe subset of outbound MCP protocol responses for local diagnostics.
+/// Logs outbound MCP discovery responses for local diagnostics.
 /// </summary>
 /// <remarks>
-/// The server never logs requests. It records only the identifiers of allowlisted incoming discovery
-/// requests and then logs the corresponding successful outbound responses. This avoids writing
-/// inline YAML, file paths, tool arguments, resource content, prompt arguments, notifications, or
-/// error payloads to the console. The filters do not alter or suppress protocol traffic.
+/// The SDK carries the incoming message context to its successful response, so correlation
+/// is scoped to the request rather than a potentially reused JSON-RPC identifier.
 /// </remarks>
 [System.Diagnostics.CodeAnalysis.SuppressMessage(
     "Performance",
@@ -22,19 +19,19 @@ namespace AzurePipelines.Guidelines.Mcp.Host;
     Justification = "Instantiated through dependency injection when MCP_LOG_RESPONSES is enabled.")]
 internal sealed partial class DiscoveryResponseLogger
 {
-    private const int _maximumTrackedRequests = 64;
+    private const string _discoveryMethodKey = "AzurePipelines.Guidelines.DiscoveryMethod";
     private const int _maximumPayloadLength = 32_768;
 
     private static readonly HashSet<string> _allowedMethods = new(StringComparer.Ordinal)
     {
         "initialize",
+        "server/discover",
         "tools/list",
         "resources/list",
         "resources/templates/list",
         "prompts/list",
     };
 
-    private readonly ConcurrentDictionary<string, string> _methodsByRequestId = new();
     private readonly ILogger<DiscoveryResponseLogger> _logger;
 
     public DiscoveryResponseLogger(ILogger<DiscoveryResponseLogger> logger)
@@ -51,7 +48,7 @@ internal sealed partial class DiscoveryResponseLogger
             DiscoveryResponseLogger? logger = context.Services?.GetService<DiscoveryResponseLogger>();
             if (logger is not null && context.JsonRpcMessage is JsonRpcRequest request)
             {
-                logger.RecordRequest(request);
+                RecordRequest(request);
             }
 
             await next(context, cancellationToken).ConfigureAwait(false);
@@ -74,21 +71,16 @@ internal sealed partial class DiscoveryResponseLogger
         };
     }
 
-    internal void RecordRequest(JsonRpcRequest request)
+    internal static void RecordRequest(JsonRpcRequest request)
     {
         ArgumentNullException.ThrowIfNull(request);
 
-        if (!IsDiscoveryMethod(request.Method))
+        if (IsDiscoveryMethod(request.Method))
         {
-            return;
+            request.Context ??= new JsonRpcMessageContext();
+            request.Context.Items ??= new Dictionary<string, object?>();
+            request.Context.Items[_discoveryMethodKey] = request.Method;
         }
-
-        if (_methodsByRequestId.Count >= _maximumTrackedRequests)
-        {
-            _methodsByRequestId.Clear();
-        }
-
-        _methodsByRequestId[request.Id.ToString()] = request.Method;
     }
 
     internal static bool IsDiscoveryMethod(string method)
@@ -100,7 +92,10 @@ internal sealed partial class DiscoveryResponseLogger
     {
         ArgumentNullException.ThrowIfNull(response);
 
-        if (!_methodsByRequestId.TryRemove(response.Id.ToString(), out string? method))
+        if (response.Context?.Items is not { } items
+            || !items.Remove(_discoveryMethodKey, out object? value)
+            || value is not string method
+            || !IsDiscoveryMethod(method))
         {
             return;
         }

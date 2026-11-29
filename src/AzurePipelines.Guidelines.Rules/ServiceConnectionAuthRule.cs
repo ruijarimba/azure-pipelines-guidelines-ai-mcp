@@ -58,7 +58,7 @@ internal sealed partial class ServiceConnectionAuthRule : IGuidelineRule
     private static bool LooksLikeExternalStep(string line)
     {
         string trimmed = line.Trim();
-        if (trimmed.Length == 0 || trimmed.StartsWith('#'))
+        if (trimmed.Length == 0 || trimmed.StartsWith('#', StringComparison.Ordinal))
         {
             return false;
         }
@@ -87,7 +87,7 @@ internal sealed partial class ServiceConnectionAuthRule : IGuidelineRule
         for (int index = startIndex; index < lines.Length; index++)
         {
             string line = lines[index];
-            if (string.IsNullOrWhiteSpace(line) || line.TrimStart().StartsWith('#'))
+            if (string.IsNullOrWhiteSpace(line) || line.TrimStart().StartsWith('#', StringComparison.Ordinal))
             {
                 continue;
             }

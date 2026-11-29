@@ -71,6 +71,7 @@
   </Folder>
   <Folder Name="/scripts/">
     <File Path="scripts/build-mcp-image.ps1" />
+    <File Path="scripts/coverage-summary.ps1" />
     <File Path="scripts/publish-mcp-image.ps1" />
     <File Path="scripts/quality-check.ps1" />
     <File Path="scripts/run-mcp-compose.ps1" />
